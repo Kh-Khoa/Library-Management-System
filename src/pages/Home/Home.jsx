@@ -1,8 +1,12 @@
+import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Container, Button, Row, Col, Card, Badge } from 'react-bootstrap';
+import { Container, Button, Row, Col, Card, Badge, Spinner } from 'react-bootstrap';
 import Layout from '../../components/Layout/Layout';
+import BookCard from '../../components/BookCard/BookCard';
+import api from '../../services/api';
+import '../../pages/BookList/BookList.css';
 
-// Featured books list for Home page
+// Featured books list for Home page (original — by Member 1)
 const FEATURED_BOOKS = [
   {
     id: '1',
@@ -29,14 +33,50 @@ const FEATURED_BOOKS = [
 
 /**
  * Home Page
- * Displays hero section and featured books collection
+ * Displays hero section, featured books collection, and latest books from API.
+ *
+ * Improved by Member 2:
+ *   - Added "Latest Books" section that fetches the first 4 books from API
+ *   - Added "View All Books" button navigating to /books
  */
 function Home() {
   const navigate = useNavigate();
 
+  // --- Latest books from API (added by Member 2) ---
+  const [latestBooks, setLatestBooks] = useState([]);
+  const [loadingLatest, setLoadingLatest] = useState(true);
+
+  useEffect(() => {
+    let isMounted = true;
+
+    api
+      .get('/books')
+      .then((response) => {
+        if (isMounted) {
+          // Take only the first 4 books
+          setLatestBooks(response.data.slice(0, 4));
+        }
+      })
+      .catch(() => {
+        // Silently fail — the section simply won't render
+        if (isMounted) {
+          setLatestBooks([]);
+        }
+      })
+      .finally(() => {
+        if (isMounted) {
+          setLoadingLatest(false);
+        }
+      });
+
+    return () => {
+      isMounted = false;
+    };
+  }, []);
+
   return (
     <Layout>
-      {/* Hero Section */}
+      {/* Hero Section (original — Member 1) */}
       <section className="hero-section">
         <Container>
           <h1>📚 Welcome to Library Management</h1>
@@ -47,14 +87,14 @@ function Home() {
           <Button
             className="hero-btn"
             size="lg"
-            onClick={() => navigate('/books/1')}
+            onClick={() => navigate('/books')}
           >
-            Explore Featured Book →
+            Browse All Books →
           </Button>
         </Container>
       </section>
 
-      {/* Featured Books Section */}
+      {/* Featured Books Section (original — Member 1) */}
       <section className="py-5 bg-light">
         <Container>
           <div className="text-center mb-5">
@@ -96,9 +136,69 @@ function Home() {
           </Row>
         </Container>
       </section>
+
+      {/* ===== Latest Books Section (added by Member 2) ===== */}
+      <section className="latest-books-section">
+        <Container>
+          <div className="text-center mb-5">
+            <h2 className="section-heading fw-bold">📚 Latest Books</h2>
+            <p className="section-subheading text-muted">
+              Fresh additions to our library collection
+            </p>
+          </div>
+
+          {/* Loading state */}
+          {loadingLatest && (
+            <div className="text-center py-4">
+              <Spinner animation="border" variant="primary" />
+              <p className="mt-2 text-muted">Loading latest books...</p>
+            </div>
+          )}
+
+          {/* Book cards grid — only first 4 books */}
+          {!loadingLatest && latestBooks.length > 0 && (
+            <>
+              <Row className="g-4 justify-content-center">
+                {latestBooks.map((book) => (
+                  <Col key={book.id} xl={3} lg={3} md={6} sm={6} xs={12}>
+                    <BookCard book={book} />
+                  </Col>
+                ))}
+              </Row>
+
+              {/* View All Books button */}
+              <div className="text-center mt-5">
+                <Button
+                  variant="primary"
+                  size="lg"
+                  className="rounded-pill px-5 fw-semibold shadow-sm"
+                  onClick={() => navigate('/books')}
+                >
+                  View All Books 📖
+                </Button>
+              </div>
+            </>
+          )}
+
+          {/* Empty state — server offline, show nothing intrusive */}
+          {!loadingLatest && latestBooks.length === 0 && (
+            <div className="text-center py-4">
+              <p className="text-muted">
+                Unable to load latest books. Please check if the server is running.
+              </p>
+              <Button
+                variant="outline-primary"
+                className="rounded-pill px-4"
+                onClick={() => navigate('/books')}
+              >
+                Go to Book List →
+              </Button>
+            </div>
+          )}
+        </Container>
+      </section>
     </Layout>
   );
 }
 
 export default Home;
-

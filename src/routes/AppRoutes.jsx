@@ -6,6 +6,7 @@ import Layout from '../components/Layout/Layout';
 import AddBook from '../pages/AddBook/AddBook';
 import BookDetail from '../pages/BookDetail/BookDetail';
 import Favorites from '../pages/Favorites/Favorites';
+import BookList from '../pages/BookList/BookList';
 
 /**
  * Placeholder component for pages to be implemented by other team members.
@@ -28,7 +29,7 @@ function PlaceholderPage({ icon, title, message }) {
  *
  * Routes:
  * /           → Home page
- * /books      → Book List (placeholder - Member 2)
+ * /books      → Book List (Member 2)
  * /books/:id  → Book Detail (Member 3)
  * /favorites  → Favorites List
  * /add-book   → Add Book (Member 4)
@@ -42,17 +43,8 @@ function AppRoutes() {
       {/* Home page */}
       <Route path="/" element={<Home />} />
 
-      {/* Book List - To be implemented by Member 2 */}
-      <Route
-        path="/books"
-        element={
-          <PlaceholderPage
-            icon="📖"
-            title="Book List"
-            message="Book List will be implemented by Member 2"
-          />
-        }
-      />
+      {/* Book List - Implemented by Member 2 */}
+      <Route path="/books" element={<BookList />} />
 
       {/* Book Detail - Implemented by Member 3 */}
       <Route path="/books/:id" element={<BookDetail />} />
