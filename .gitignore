@@ -1,24 +1,17 @@
-# Dependencies
-node_modules/
+# Local uploads folder containing test images/documents
+uploads/
 
-# Build output
-dist/
-
-# Environment files
-.env
-.env.local
-.env.*.local
-
-# Editor directories and files
-.vscode/
+# IDE settings
 .idea/
-*.swp
-*.swo
+.vscode/
 
-# OS files
-.DS_Store
-Thumbs.db
-
-# Logs
+# Local node/npm
+node_modules/
+package-lock.json
 *.log
-npm-debug.log*
+
+# Python virtual environment and caches
+.venv/
+AI_Moderation_Worker/huggingface_cache/
+AI_Moderation_Worker/__pycache__/
+**/__pycache__/
